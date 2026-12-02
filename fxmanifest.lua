@@ -1,16 +1,30 @@
 fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
-author 'Kakarot'
-description 'Allows players to view a menu that displays various information about the server and players'
-version '1.2.1'
+name 'vanta-scoreboard'
+author 'Vanta Core (based on qb-scoreboard by Kakarot)'
+description 'Scoreboard for Vanta Core: players, on-duty jobs and which robberies are possible, all from the server'
+version '2.0.0'
+repository 'https://github.com/Vanta-Core-FiveM/vanta-scoreboard'
 
-shared_script 'config.lua'
-client_script 'client.lua'
-server_script 'server.lua'
+-- Robbery resources that send qb-scoreboard's busy event keep working.
+provide 'qb-scoreboard'
 
-ui_page 'html/ui.html'
+shared_scripts {
+    '@vanta-core/shared/locale.lua',
+    'locales/en.lua',
+    'config.lua',
+}
+client_script 'client/main.lua'
+server_script 'server/main.lua'
+
+ui_page 'html/index.html'
 
 files {
-    'html/*'
+    'html/index.html',
+    'html/vanta.css',
+    'html/scoreboard.css',
+    'html/app.js',
 }
+
+dependency 'vanta-core'

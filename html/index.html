@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vanta-scoreboard</title>
+<link rel="stylesheet" href="vanta.css">
+<link rel="stylesheet" href="scoreboard.css">
+</head>
+<body class="v-root">
+    <div class="sb v-panel is-hidden" id="sb">
+        <header class="sb__head">
+            <div>
+                <div class="v-eyebrow">Server</div>
+                <div class="v-title" id="server"></div>
+            </div>
+            <div class="sb__count"><strong class="v-num" id="players">0</strong><span class="v-faint" id="max">/ 0</span></div>
+        </header>
+        <section>
+            <div class="v-eyebrow sb__label">On duty</div>
+            <div class="sb__jobs" id="jobs"></div>
+        </section>
+        <section>
+            <div class="v-eyebrow sb__label">Activities</div>
+            <div class="sb__acts" id="acts"></div>
+        </section>
+        <section id="listWrap" class="is-hidden">
+            <div class="v-eyebrow sb__label">Players</div>
+            <div class="sb__list" id="list"></div>
+        </section>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

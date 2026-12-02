@@ -1,70 +1,71 @@
-window.addEventListener("message", (event) => {
-    switch (event.data.action) {
-        case "open":
-            open(event.data);
-            break;
-        case "close":
-            close();
-            break;
-        case "setup":
-            setup(event.data);
-            break;
-    }
-});
+// vanta-scoreboard page: shows what the server sent. Names come from players, so all text is set as text.
+(() => {
+    const IN_GAME = typeof GetParentResourceName === 'function';
+    const $ = (id) => document.getElementById(id);
+    const post = (name, data) => IN_GAME
+        ? fetch(`https://${GetParentResourceName()}/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) }).then((r) => r.json()).catch(() => ({}))
+        : Promise.resolve({});
 
-const open = (data) => {
-    const scoreboard = document.querySelector(".scoreboard-block");
-    scoreboard.style.display = "block";
-    const totalPlayers = document.getElementById("total-players");
-    if (totalPlayers) {
-        totalPlayers.innerHTML = `<p>${data.players} of ${data.maxPlayers}</p>`;
-    }
-    Object.entries(data.requiredCops).forEach(([category, info]) => {
-        const beam = document.querySelector(`.scoreboard-info [data-type="${category}"]`);
-        if (!beam) return;
-        const status = beam.querySelector(".info-beam-status");
-        if (!status) return;
-        if (info.busy) {
-            status.innerHTML = "⏳";
-        } else if (data.currentCops >= info.minimumPolice) {
-            status.innerHTML = "✅";
-        } else {
-            status.innerHTML = "❌";
+    const el = (tag, cls, text) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== undefined) e.textContent = String(text);
+        return e;
+    };
+
+    function open(d) {
+        $('server').textContent = d.server || '';
+        $('players').textContent = Number(d.players) || 0;
+        $('max').textContent = `/ ${Number(d.maxPlayers) || 0}`;
+
+        const jobs = $('jobs');
+        jobs.textContent = '';
+        (d.jobs || []).forEach((j) => {
+            const row = el('div', 'sb__job' + (j.count ? '' : ' is-zero'));
+            row.append(el('span', '', j.label), el('strong', 'v-num', Number(j.count) || 0));
+            jobs.appendChild(row);
+        });
+
+        const acts = $('acts');
+        acts.textContent = '';
+        (d.activities || []).forEach((a) => {
+            const row = el('div', 'sb__act');
+            let state = ['ok', 'Available'];
+            if (a.busy) state = ['busy', 'In progress'];
+            else if ((Number(d.police) || 0) < (Number(a.minimumPolice) || 0)) state = ['no', `${a.minimumPolice} police`];
+            row.append(el('span', '', a.label), el('span', `sb__state sb__state--${state[0]}`, state[1]));
+            acts.appendChild(row);
+        });
+
+        const list = $('list');
+        list.textContent = '';
+        if (Array.isArray(d.list)) {
+            d.list.forEach((p) => {
+                const row = el('div', 'sb__row');
+                if (p.id !== undefined && p.id !== null) row.appendChild(el('span', 'v-num', p.id));
+                if (p.name) row.appendChild(el('span', '', p.name));
+                list.appendChild(row);
+            });
         }
-    });
-};
+        $('listWrap').classList.toggle('is-hidden', !Array.isArray(d.list));
+        $('sb').classList.remove('is-hidden');
+    }
 
-const close = () => {
-    const scoreboard = document.querySelector(".scoreboard-block");
-    scoreboard.style.display = "none";
-};
-
-const setup = (data) => {
-    const scoreboardInfo = document.querySelector(".scoreboard-info");
-    if (!scoreboardInfo) return;
-    scoreboardInfo.innerHTML = "";
-    Object.entries(data.items).forEach(([index, value]) => {
-        const beamElement = document.createElement("div");
-        beamElement.className = "scoreboard-info-beam";
-        beamElement.setAttribute("data-type", index);
-        const titleElement = document.createElement("div");
-        titleElement.className = "info-beam-title";
-        titleElement.innerHTML = `<p>${value}</p>`;
-        const statusElement = document.createElement("div");
-        statusElement.className = "info-beam-status";
-        beamElement.appendChild(titleElement);
-        beamElement.appendChild(statusElement);
-        scoreboardInfo.appendChild(beamElement);
+    window.addEventListener('message', (e) => {
+        const d = e.data || {};
+        if (d.action === 'open') open(d.data || {});
+        if (d.action === 'close') $('sb').classList.add('is-hidden');
     });
-    const playersBeam = document.createElement("div");
-    playersBeam.className = "scoreboard-info-beam";
-    const playersTitle = document.createElement("div");
-    playersTitle.className = "info-beam-title";
-    playersTitle.innerHTML = "<p>Total Players</p>";
-    const playersStatus = document.createElement("div");
-    playersStatus.className = "info-beam-status";
-    playersStatus.id = "total-players";
-    playersBeam.appendChild(playersTitle);
-    playersBeam.appendChild(playersStatus);
-    scoreboardInfo.appendChild(playersBeam);
-};
+
+    if (IN_GAME) {
+        post('vantaAccent').then((d) => { if (d && /^#[0-9a-f]{3,8}$/i.test(d.accent || '')) document.documentElement.style.setProperty('--v-accent', d.accent); });
+    } else {
+        document.body.style.background = 'radial-gradient(ellipse at 60% 40%, #64748b, #1e293b 60%, #0f172a)';
+        open({
+            server: 'Vanta Core', players: 37, maxPlayers: 64, police: 3,
+            jobs: [{ label: 'Police', count: 3 }, { label: 'EMS', count: 2 }, { label: 'Mechanics', count: 0 }, { label: 'Taxi', count: 1 }],
+            activities: [{ label: 'Bank Robbery', minimumPolice: 3, busy: true }, { label: 'Jewelery', minimumPolice: 2 }, { label: 'Pacific Bank', minimumPolice: 5 }],
+            list: [{ id: 1, name: 'Jordan Vale' }, { id: 4, name: '<b>Sam</b> Cruz' }, { id: 12, name: 'Alex Moreno' }],
+        });
+    }
+})();

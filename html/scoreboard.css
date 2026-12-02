@@ -1,0 +1,34 @@
+/* vanta-scoreboard. Components and colours come from vanta.css. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+.is-hidden { display: none !important; }
+
+.sb {
+    position: fixed; right: 3vw; top: 50%; transform: translateY(-50%);
+    width: 340px; max-height: 86vh; overflow: hidden auto; padding: 18px;
+    display: grid; gap: 16px; animation: sb-in 0.18s var(--v-ease) both;
+}
+@keyframes sb-in { from { opacity: 0; transform: translate(12px, -50%); } }
+.sb__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sb__head .v-title { max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb__count { display: flex; align-items: baseline; gap: 4px; padding: 8px 12px; border-radius: 12px; background: var(--v-accent-soft); box-shadow: inset 0 0 0 1px var(--v-accent-line); }
+.sb__count strong { font-size: 22px; }
+.sb__label { margin-bottom: 8px; }
+
+.sb__jobs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.sb__job { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--v-surface); box-shadow: inset 0 0 0 1px var(--v-border); font-size: 13px; font-weight: 600; }
+.sb__job strong { font-size: 15px; }
+.sb__job.is-zero strong { color: var(--v-text-3); }
+
+.sb__acts { display: grid; gap: 6px; }
+.sb__act { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 10px; background: var(--v-surface); font-size: 13px; }
+.sb__state { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; }
+.sb__state--ok { color: var(--v-success); background: color-mix(in oklab, var(--v-success) 14%, transparent); }
+.sb__state--busy { color: var(--v-warning); background: color-mix(in oklab, var(--v-warning) 14%, transparent); }
+.sb__state--no { color: var(--v-danger); background: color-mix(in oklab, var(--v-danger) 14%, transparent); }
+
+.sb__list { display: grid; gap: 4px; max-height: 30vh; overflow-y: auto; }
+.sb__row { display: flex; gap: 10px; padding: 7px 10px; border-radius: 8px; font-size: 13px; }
+.sb__row:nth-child(odd) { background: var(--v-surface); }
+.sb__row .v-num { min-width: 34px; color: var(--v-accent-hi); font-weight: 700; }
+
+@media (max-width: 420px) { .sb { right: 16px; left: 16px; width: auto; } }
